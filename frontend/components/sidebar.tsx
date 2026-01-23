@@ -84,7 +84,8 @@ export function Sidebar({ closeSidebar }: SidebarProps) {
       <div className="flex-1 space-y-1 py-4 px-2">
         <nav className="grid items-start gap-1">
           {navItems.map((item) => {
-            const isActive = pathname === item.href || (item.href === '/tasks' && pathname.startsWith('/tasks'));
+            const isActive = pathname === item.href ||
+              (item.href === '/tasks' && pathname.startsWith('/tasks'));
             // Special case: Add Task should be highlighted when on the tasks page
             const isAddTaskActive = item.title === 'Add Task' && pathname.startsWith('/tasks');
             const Icon = item.icon;

@@ -54,6 +54,12 @@ class ApiClient {
     }
   }
 
+  // Public method to invalidate user's task cache
+  public invalidateUserTaskCache(userId: string): void {
+    // Invalidate all cache entries for this user
+    this.invalidateUserCache(userId);
+  }
+
   private async request<T>(endpoint: string, options: RequestInit = {}): Promise<T> {
 
     const startTime = Date.now();
@@ -219,8 +225,8 @@ class ApiClient {
         body: JSON.stringify(taskData),
       });
 
-      // Invalidate cache for this user's tasks
-      this.invalidateUserCache(userId);
+      // Invalidate cache for this user's tasks and force refresh
+      this.invalidateUserTaskCache(userId);
 
       toast.success('Task created successfully');
       return result;
@@ -242,8 +248,8 @@ class ApiClient {
         body: JSON.stringify(taskData),
       });
 
-      // Invalidate cache for this user's tasks
-      this.invalidateUserCache(userId);
+      // Invalidate cache for this user's tasks and force refresh
+      this.invalidateUserTaskCache(userId);
 
       toast.success('Task updated successfully');
       return result;
@@ -259,8 +265,8 @@ class ApiClient {
         method: 'DELETE',
       });
 
-      // Invalidate cache for this user's tasks
-      this.invalidateUserCache(userId);
+      // Invalidate cache for this user's tasks and force refresh
+      this.invalidateUserTaskCache(userId);
 
       toast.success('Task deleted successfully');
       return;
@@ -276,8 +282,8 @@ class ApiClient {
         method: 'PATCH',
       });
 
-      // Invalidate cache for this user's tasks
-      this.invalidateUserCache(userId);
+      // Invalidate cache for this user's tasks and force refresh
+      this.invalidateUserTaskCache(userId);
 
       toast.success('Task updated successfully');
       return result;

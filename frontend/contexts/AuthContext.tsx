@@ -10,6 +10,7 @@ interface AuthContextType {
   user: any;
   isAuthenticated: boolean;
   isLoading: boolean;
+  readonly token: string | null;
   login: (email: string, password: string) => Promise<void>;
   signup: (name: string, email: string, password: string) => Promise<void>;
   logout: () => Promise<void>;
@@ -23,6 +24,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
   const router = useRouter();
+
+  const getToken = (): string | null => {
+    if (typeof window !== 'undefined') {
+      return localStorage.getItem('token');
+    }
+    return null;
+  };
 
   const checkAuthStatus = async () => {
     try {
@@ -218,6 +226,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     user,
     isAuthenticated,
     isLoading,
+    get token() {
+      return getToken();
+    },
     login,
     signup,
     logout,

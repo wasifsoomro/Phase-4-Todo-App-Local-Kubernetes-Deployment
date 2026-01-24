@@ -3,7 +3,7 @@
 import { useState, useEffect, useRef } from 'react';
 import { MessageBubble } from './MessageBubble';
 import { ChatInput } from './ChatInput';
-import { sendChatMessage } from '../lib/chat-api';
+import { sendChatMessage } from '@/lib/chat-api';
 import { useAuth } from '@/contexts/AuthContext';
 
 interface Message {

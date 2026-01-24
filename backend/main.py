@@ -41,6 +41,8 @@ app.add_middleware(
         "https://wasifsoomro-todo-ai-chatbot.hf.space",  # Hugging Face Space URL
         "https://*.hf.space",  # Wildcard for Hugging Face Spaces
         "https://*.huggingface.app",  # Alternative Hugging Face domains
+        "https://phase-3-todo-ai-chatbot-seven.vercel.app",  # Vercel deployment
+        "https://*.vercel.app",  # Wildcard for Vercel deployments
     ],
     allow_credentials=True,
     allow_methods=["*"],  # Allow all methods

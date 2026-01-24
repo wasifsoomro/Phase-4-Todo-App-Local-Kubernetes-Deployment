@@ -30,7 +30,7 @@ const nextConfig = {
         headers: [
           {
             key: 'Access-Control-Allow-Origin',
-            value: process.env.FRONTEND_URL || 'https://wasifsoomro-todo-ai-chatbot.hf.space',
+            value: process.env.FRONTEND_URL || 'https://phase-3-todo-ai-chatbot-seven.vercel.app',
           },
           {
             key: 'Access-Control-Allow-Methods',

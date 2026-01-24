@@ -1,6 +1,6 @@
 # Todo Backend API
 
-This is the backend for the Todo Full-Stack Web Application Phase 2, built with FastAPI and SQLModel.
+This is the backend for the Todo Full-Stack Web Application Phase 3, built with FastAPI and SQLModel. Includes AI-powered chatbot functionality using Cohere for natural language task management.
 
 ## Features
 
@@ -9,6 +9,9 @@ This is the backend for the Todo Full-Stack Web Application Phase 2, built with 
 - User isolation (users can only access their own tasks)
 - Task filtering and sorting
 - PostgreSQL database integration
+- AI-powered chatbot with natural language processing
+- Conversation persistence and history
+- MCP tools integration for task operations
 
 ## Installation
 
@@ -27,6 +30,7 @@ Create a `.env` file with the following variables:
 ```env
 DATABASE_URL=postgresql://username:password@localhost/dbname
 BETTER_AUTH_SECRET=your-secret-key-here
+COHERE_API_KEY=your-cohere-api-key-here
 ```
 
 ## Running the Application
@@ -61,6 +65,30 @@ Authorization: Bearer <jwt-token>
 - `DELETE /api/{user_id}/tasks/{task_id}` - Delete a task
 - `PATCH /api/{user_id}/tasks/{task_id}/complete` - Toggle task completion status
 
+### Chat Operations
+
+- `POST /api/{user_id}/chat` - Chat with the AI assistant to manage tasks using natural language
+
+#### Chat Request Format
+
+```json
+{
+  "message": "string",
+  "conversation_id": "integer (optional)"
+}
+```
+
+#### Chat Response Format
+
+```json
+{
+  "conversation_id": "integer",
+  "response": "string",
+  "tool_calls": "array of objects",
+  "tool_results": "array of objects"
+}
+```
+
 ### Query Parameters
 
 For the GET /tasks endpoint, you can use:
@@ -72,6 +100,7 @@ For the GET /tasks endpoint, you can use:
 
 - `DATABASE_URL`: PostgreSQL database connection string
 - `BETTER_AUTH_SECRET`: Secret key for JWT token verification
+- `COHERE_API_KEY`: API key for Cohere AI service (required for chatbot functionality)
 
 ## Security
 
@@ -79,3 +108,6 @@ For the GET /tasks endpoint, you can use:
 - User isolation is enforced: users can only access their own data
 - User ID in the JWT token is validated against the user_id in the path
 - Proper error responses for unauthorized access (401/403)
+- Chatbot conversations are isolated by user_id to prevent cross-user access
+- MCP tools validate user_id to ensure secure task operations
+- Conversation history is stored with user isolation enforced

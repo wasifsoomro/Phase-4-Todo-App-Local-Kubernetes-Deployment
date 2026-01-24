@@ -119,3 +119,6 @@ backend/fresh_todo_app.db
 frontend/.next/
 frontend/node_modules/
 frontend/package-lock.json
+# Cache directories
+.pytest_cache/
+backend/.pytest_cache/

@@ -12,6 +12,7 @@ class ApiClient {
 
   constructor() {
     // Use relative paths so Next.js rewrites can proxy to backend
+    // This allows Next.js to handle the proxying to the backend
     this.baseUrl = '';
   }
 

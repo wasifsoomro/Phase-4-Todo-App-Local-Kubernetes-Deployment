@@ -111,3 +111,23 @@ For the GET /tasks endpoint, you can use:
 - Chatbot conversations are isolated by user_id to prevent cross-user access
 - MCP tools validate user_id to ensure secure task operations
 - Conversation history is stored with user isolation enforced
+
+## Deployment
+
+For deploying to platforms like Hugging Face Spaces or other cloud providers:
+
+1. Set the required environment variables:
+   ```env
+   DATABASE_URL=your-postgresql-database-url
+   BETTER_AUTH_SECRET=your-secure-secret-key
+   COHERE_API_KEY=your-cohere-api-key
+   FRONTEND_URL=https://your-frontend-domain.com
+   ```
+
+2. Make sure CORS settings allow your frontend domain in `main.py`
+
+3. The application expects to run on port 8000 by default, but this can be configured
+
+4. For Hugging Face Spaces, create a `Dockerfile` or use the Python runtime with the appropriate requirements
+
+5. Health check endpoint is available at `/health` for container monitoring

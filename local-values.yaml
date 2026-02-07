@@ -1,0 +1,116 @@
+# Local development values for todo-app
+frontend:
+  image:
+    repository: todo-frontend  # Use the local image name directly
+    tag: latest
+    pullPolicy: Never  # Don't try to pull from registry since we're using local images
+  service:
+    type: ClusterIP
+    port: 3000
+  ingress:
+    enabled: true
+    className: nginx
+    hosts:
+      - host: todo.local
+        paths:
+          - path: /
+            pathType: Prefix
+  resources:
+    requests:
+      cpu: 100m
+      memory: 256Mi
+    limits:
+      cpu: 500m
+      memory: 512Mi
+  replicaCount: 1
+  env:
+    - name: NEXT_PUBLIC_API_URL
+      value: "http://todo-app-release-backend:8000"  # Will be replaced by service name
+    - name: NEXTAUTH_URL
+      value: "http://todo-app-release-frontend:3000"  # Will be replaced by service name
+    - name: BACKEND_URL
+      value: "http://todo-app-release-backend:8000"
+  livenessProbe:
+    httpGet:
+      path: /
+      port: http
+    initialDelaySeconds: 30
+    periodSeconds: 10
+  readinessProbe:
+    httpGet:
+      path: /
+      port: http
+    initialDelaySeconds: 5
+    periodSeconds: 5
+
+backend:
+  image:
+    repository: todo-backend  # Use the local image name directly
+    tag: latest
+    pullPolicy: Never  # Don't try to pull from registry since we're using local images
+  service:
+    type: ClusterIP
+    port: 8000
+  resources:
+    requests:
+      cpu: 150m
+      memory: 384Mi
+    limits:
+      cpu: 750m
+      memory: 768Mi
+  replicaCount: 1
+  env:
+    - name: DATABASE_URL
+      value: "postgresql://username:password@postgres-service:5432/todo_app"  # Use service name
+    - name: JWT_SECRET
+      value: "supersecret_jwt_key_for_local_development"
+    - name: BETTER_AUTH_SECRET
+      value: "supersecret_backend_auth_key_for_local_development"
+    - name: FRONTEND_URL
+      value: "http://todo-app-release-frontend:3000"
+    - name: BACKEND_CORS_ORIGINS
+      value: "http://todo-app-release-frontend:3000,http://localhost:3000,http://127.0.0.1:3000"
+    - name: BETTER_AUTH_URL
+      value: "http://todo-app-release-backend:8000"
+    - name: COHERE_API_KEY
+      value: "dummy-cohere-key-for-local-testing"
+  livenessProbe:
+    httpGet:
+      path: /health
+      port: http
+    initialDelaySeconds: 20
+    periodSeconds: 10
+  readinessProbe:
+    httpGet:
+      path: /health
+      port: http
+    initialDelaySeconds: 5
+    periodSeconds: 5
+
+imagePullSecrets: []
+nameOverride: ""
+fullnameOverride: "todo-app-release"
+
+serviceAccount:
+  create: true
+  annotations: {}
+  name: ""
+
+podAnnotations: {}
+
+podSecurityContext: {}
+  # fsGroup: 2000
+
+securityContext: {}
+  # capabilities:
+  #   drop:
+  #   - ALL
+  # readOnlyRootFilesystem: true
+  # runAsNonRoot: true
+  # runAsUser: 1000
+
+nodeSelector: {}
+
+tolerations: []
+
+affinity: {}

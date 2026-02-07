@@ -1,26 +1,26 @@
 <!-- SYNC IMPACT REPORT:
-Version change: 1.0.1 → 1.0.2
-Modified principles: Phase 2 Full-Stack Web Application → Phase 3 AI Chatbot Integration with Natural Language Task Management using Cohere
-Added sections: MCP Tools Requirements, Conversation Persistence Requirements, Cohere Agent Behavior Requirements, Database Schema Additions for Phase 3
-Removed sections: None
-Templates requiring updates: ✅ Updated / ⚠ pending: .specify/templates/plan-template.md, .specify/templates/spec-template.md, .specify/templates/tasks-template.md
+Version change: 1.0.2 → 1.0.3
+Modified principles: Phase 3 AI Chatbot Integration with Natural Language Task Management using Cohere → Phase 4 Cloud Native Todo Chatbot Deployment on Local Kubernetes (Minikube, Helm Charts, Docker Desktop, Gordon, kubectl-ai, kagent)
+Added sections: Kubernetes Deployment Requirements, Helm Chart Requirements, AI DevOps Tools Requirements, Containerization Requirements
+Removed sections: MCP Tools Requirements, Conversation Persistence Requirements, Cohere Agent Behavior Requirements (moved to Phase 3 legacy)
+Templates requiring updates: ✅ Updated: .specify/templates/plan-template.md, .specify/templates/spec-template.md, .specify/templates/tasks-template.md
 Follow-up TODOs: None
 -->
 # hackathon-todo Constitution
 
 ## Core Principles
 
-### Phase 3 AI Chatbot Integration with Natural Language Task Management using Cohere
-Development of an AI-powered chatbot interface that transforms the Phase 2 full-stack app into a natural language task management system. Follow Agentic Dev Stack workflow strictly: Write/Update Spec → Generate Plan → Break into Tasks → Implement via Claude Code. No manual coding allowed. All development must reference specs with @specs/... and read relevant CLAUDE.md files before any action. Users interact with tasks via natural language (e.g., "Add a task to buy groceries tomorrow", "Delete task 5", "Show pending tasks").
+### Phase 4 Cloud Native Todo Chatbot Deployment on Local Kubernetes (Minikube, Helm Charts, Docker Desktop, Gordon, kubectl-ai, kagent)
+Deployment of the Phase 3 AI-powered todo chatbot as a cloud-native application on local Kubernetes infrastructure. Follow Agentic Dev Stack workflow strictly: Write/Update Spec → Generate Plan → Break into Tasks → Implement via Claude Code. No manual coding allowed. All development must reference specs with @specs/... and read relevant CLAUDE.md files before any action. Deploy Phase 3 app (frontend + backend) on local Minikube cluster using Helm charts, AI-assisted tools (Gordon, kubectl-ai, kagent), with zero manual coding and full reuse of Phase 2/3.
 
 ### Monorepo Structure
-Maintain a clear monorepo structure with frontend/, backend/, specs/, .spec-kit/config.yaml, and docker-compose.yml directories. All components must be organized within this structure with clear separation of concerns between frontend and backend code, including new AI/MCP components.
+Maintain a clear monorepo structure with frontend/, backend/, specs/, .spec-kit/config.yaml, and docker-compose.yml directories. All components must be organized within this structure with clear separation of concerns between frontend and backend code, including new Kubernetes and containerization components.
 
 ### Technology Stack Compliance
-Use the specified technology stack exactly: Frontend - Custom chat UI (Next.js 16+ App Router, TypeScript, Tailwind CSS, shadcn/ui) or OpenAI ChatKit if preferred; Backend - Python FastAPI; AI Framework - Cohere API (Chat + Tool Use / function calling); MCP Server - Custom FastAPI endpoints (stateless tools for task operations); ORM - SQLModel; Database - Neon Serverless PostgreSQL (DATABASE_URL env var); Authentication - Better Auth with JWT (shared secret BETTER_AUTH_SECRET).
+Use the specified technology stack exactly: Containerization - Docker (Docker Desktop), Docker AI Agent (Gordon) for generating Dockerfiles and commands; Orchestration - Kubernetes (Minikube); Package Manager - Helm Charts; AI DevOps - kubectl-ai and kagent for generating Kubernetes commands and analyzing cluster; Application - Phase 3 Todo Chatbot (frontend + backend); Database - Neon Serverless PostgreSQL (already connected from Phase 2/3); Authentication - Better Auth with JWT (same as Phase 2/3). All operations must reuse Phase 2/3 security: JWT verification, user isolation.
 
 ### Security-First Development
-Enforce user isolation on EVERY operation: user_id from token MUST match {user_id} in path or tool call. Return 401 if no/invalid/expired token, 403 if user mismatch. All endpoints require JWT: Authorization: Bearer <token>. Prioritize security over convenience in all implementation decisions, especially for AI interactions and conversation persistence.
+Enforce user isolation on EVERY operation: user_id from token MUST match {user_id} in path or tool call. Return 401 if no/invalid/expired token, 403 if user mismatch. All endpoints require JWT: Authorization: Bearer <token>. Prioritize security over convenience in all implementation decisions, especially for Kubernetes deployments and containerized services.
 
 ### API Contract Adherence
 Implement API endpoints exactly as specified: GET /api/{user_id}/tasks (list, query params: status, sort), POST /api/{user_id}/tasks (create: title required, description optional), GET /api/{user_id}/tasks/{id} (details), PUT /api/{user_id}/tasks/{id} (update), DELETE /api/{user_id}/tasks/{id} (delete), PATCH /api/{user_id}/tasks/{id}/complete (toggle). Additionally implement: POST /api/{user_id}/chat (stateless chat endpoint with conversation persistence in DB). Any deviation must be explicitly approved.
@@ -30,63 +30,48 @@ Use TypeScript and Pydantic models for strict type safety and validation through
 
 ## Technology Stack Requirements
 
-- Frontend: Custom chat UI (Next.js 16+ App Router, TypeScript, Tailwind CSS, shadcn/ui) or OpenAI ChatKit if preferred
-- Backend: Python FastAPI
-- AI Framework: Cohere API (Chat + Tool Use / function calling)
-- MCP Server: Custom FastAPI endpoints (stateless tools for task operations)
-- ORM: SQLModel
-- Database: Neon Serverless PostgreSQL (DATABASE_URL env var)
-- Authentication: Better Auth with JWT (shared secret BETTER_AUTH_SECRET)
-- Additional: Docker for containerization, docker-compose.yml for orchestration
+- Containerization: Docker (Docker Desktop)
+- Docker AI: Docker AI Agent (Gordon) — use for generating Dockerfiles and commands
+- Orchestration: Kubernetes (Minikube)
+- Package Manager: Helm Charts
+- AI DevOps: kubectl-ai and kagent for generating Kubernetes commands and analyzing cluster
+- Application: Phase 3 Todo Chatbot (frontend + backend)
+- Database: Neon Serverless PostgreSQL (already connected from Phase 2/3)
+- Authentication: Better Auth with JWT (same as Phase 2/3)
+- Additional: AI tools for generating commands and charts (Gordon, kubectl-ai, kagent)
 
-## API Requirements
+## Containerization Requirements
 
-All API endpoints must follow the exact specifications:
-- GET /api/{user_id}/tasks - List tasks with query params: status, sort
-- POST /api/{user_id}/tasks - Create task (title required, description optional)
-- GET /api/{user_id}/tasks/{id} - Get task details
-- PUT /api/{user_id}/tasks/{id} - Update task
-- DELETE /api/{user_id}/tasks/{id} - Delete task
-- PATCH /api/{user_id}/tasks/{id}/complete - Toggle task completion
-- POST /api/{user_id}/chat - Chat endpoint: stateless, persists conversation state in DB
+- Containerize both frontend (Next.js) and backend (FastAPI) using Docker
+- Use Gordon for Docker operations (or fallback to standard Docker CLI)
+- Generate Dockerfiles for both frontend and backend applications
+- Ensure containers are lightweight and production-ready
+- Maintain security best practices in container builds
 
-Database schema for tasks table:
-- id: int PK
-- user_id: str FK to users.id
-- title: str NOT NULL
-- description: text NULL
-- completed: bool default false
-- created_at, updated_at: timestamp
+## Kubernetes Deployment Requirements
 
-Users table managed by Better Auth: id (str PK), email, name, created_at
+- Deploy Phase 3 app (frontend + backend) on local Minikube cluster
+- Use kubectl-ai and kagent for Kubernetes tasks (deployment, scaling, health check)
+- Configure proper resource limits and requests
+- Set up service discovery between frontend and backend
+- Implement proper networking and ingress configurations
+- Ensure security best practices for Kubernetes deployment
 
-## MCP Tools Requirements
+## Helm Chart Requirements
 
-Stateless, DB-backed tools called by Cohere agent:
-- add_task: user_id (req), title (req), description (opt)
-- list_tasks: user_id (req), status (opt: all/pending/completed)
-- complete_task: user_id (req), task_id (req)
-- delete_task: user_id (req), task_id (req)
-- update_task: user_id (req), task_id (req), title/description (opt)
+- Generate Helm charts for deployment (use kubectl-ai/kagent to assist)
+- Use Helm charts for easy replication to real cloud later
+- Include proper configuration for environment variables
+- Implement upgrade and rollback strategies
+- Ensure charts are parameterizable for different environments
 
-All tools must validate that user_id from JWT token matches the user_id parameter and return 403 if mismatched.
+## AI DevOps Tools Requirements
 
-## Conversation Persistence Requirements
-
-Stateless server with DB as single source of truth:
-- conversations table: user_id (str), id (int), created_at (timestamp), updated_at (timestamp)
-- messages table: user_id (str), id (int), conversation_id (int), role (user/assistant), content (text), created_at (timestamp)
-- Fetch/store conversation history from DB on every request
-- Conversation state must persist across server restarts
-
-## Cohere Agent Behavior Requirements
-
-- Parse natural language input from users
-- Call appropriate MCP tool(s) based on user intent
-- Confirm actions with friendly response to user
-- Handle errors gracefully (task not found, invalid input, authentication failures)
-- Maintain conversation context and history
-- Return 401/403 errors appropriately for auth issues
+- Use Gordon for Docker operations (generating Dockerfiles and commands)
+- Use kubectl-ai and kagent for Kubernetes tasks (deployment, scaling, health check)
+- Leverage AI tools to generate commands and charts wherever possible
+- Automate as much of the deployment process as possible
+- Use AI agents for cluster analysis and troubleshooting
 
 ## Security Requirements
 
@@ -98,18 +83,19 @@ Stateless server with DB as single source of truth:
 - Frontend must handle authentication state properly
 - MCP tools must validate user identity against JWT token
 - Conversation data must be isolated by user_id
+- Kubernetes security best practices: RBAC, network policies, secure configurations
 
 ## Development Workflow
 
-- Always use Spec-Kit Plus: Reference specs with @specs/... (e.g., @specs/features/chatbot.md)
+- Always use Spec-Kit Plus: Reference specs with @specs/... (e.g., @specs/features/kubernetes-deployment.md)
 - Read relevant CLAUDE.md files before any action: Root CLAUDE.md, frontend/CLAUDE.md, backend/CLAUDE.md
 - Output format: Always show plan → tasks → implementation steps with file paths
-- Prioritize: Security → Type Safety → Natural Language Processing → Responsiveness → Accessibility
-- Use server components by default (frontend), Pydantic + HTTPException (backend), Cohere API tools (AI layer)
-- Reuse Phase 2 backend API for actual task CRUD operations where possible
+- Prioritize: Security → Containerization → Kubernetes Deployment → Automation → Scalability
+- Use AI agents (Gordon, kubectl-ai, kagent) wherever possible
+- Reuse Phase 2/3 backend API for actual task CRUD operations where possible
 
 ## Governance
 
-All development must comply with these constitutional principles. Any deviation from the specified technology stack, API contracts, security requirements, or AI integration requirements must be explicitly approved by the user. All pull requests and code reviews must verify compliance with these principles. The constitution supersedes all other development practices and guidelines. All Phase 2 rules (auth, endpoints, isolation, stack) remain in effect unless explicitly overridden here.
+All development must comply with these constitutional principles. Any deviation from the specified technology stack, API contracts, security requirements, or Kubernetes deployment requirements must be explicitly approved by the user. All pull requests and code reviews must verify compliance with these principles. The constitution supersedes all other development practices and guidelines. All Phase 2/3 rules (auth, endpoints, isolation, stack) remain in effect unless explicitly overridden here.
 
-**Version**: 1.0.2 | **Ratified**: 2026-01-04 | **Last Amended**: 2026-01-20
+**Version**: 1.0.3 | **Ratified**: 2026-01-04 | **Last Amended**: 2026-02-04

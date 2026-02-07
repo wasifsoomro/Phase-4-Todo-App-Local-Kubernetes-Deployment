@@ -1,0 +1,45 @@
+# Simple Dockerfile for FastAPI backend
+FROM python:3.11-slim
+
+# Set environment variables
+ENV PYTHONDONTWRITEBYTECODE 1
+ENV PYTHONUNBUFFERED 1
+
+# Install system dependencies
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends \
+        gcc \
+        postgresql-client \
+    && rm -rf /var/lib/apt/lists/*
+
+# Create a non-root user
+RUN groupadd -r fastapi && useradd -r -g fastapi fastapi
+
+# Set work directory
+WORKDIR /app
+
+# Copy requirements file
+COPY ../backend/requirements.txt .
+
+# Install Python dependencies
+RUN pip install --no-cache-dir --upgrade pip && \
+    pip install --no-cache-dir -r requirements.txt
+
+# Copy the project source code
+COPY ../backend/ ./
+
+# Change ownership of the app directory to the fastapi user
+RUN chown -R fastapi:fastapi /app
+
+# Switch to the non-root user
+USER fastapi
+
+# Expose port 8000
+EXPOSE 8000
+
+# Health check
+HEALTHCHECK --interval=30s --timeout=3s --start-period=5s --retries=3 \
+  CMD wget --no-verbose --tries=1 --spider http://localhost:8000 || exit 1
+
+# Run the application with uvicorn
+CMD ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8000"]

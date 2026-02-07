@@ -1,0 +1,107 @@
+# Fixed values for todo-app deployment
+frontend:
+  image:
+    repository: todo-frontend
+    tag: latest
+    pullPolicy: Never  # Use local images loaded in Kind
+  service:
+    type: ClusterIP
+    port: 3000
+  ingress:
+    enabled: false  # Disable ingress for now to simplify
+    className: nginx
+    hosts:
+      - host: todo.local
+        paths:
+          - path: /
+            pathType: Prefix
+  resources:
+    requests:
+      cpu: 100m
+      memory: 256Mi
+    limits:
+      cpu: 500m
+      memory: 512Mi
+  replicaCount: 1
+  env:
+    - name: NEXT_PUBLIC_API_URL
+      value: "http://todo-app-release-todo-app-backend:8000"
+    - name: NEXTAUTH_URL
+      value: "http://todo-app-release-todo-app-frontend:3000"
+    - name: BACKEND_URL
+      value: "http://todo-app-release-todo-app-backend:8000"
+  livenessProbe:
+    httpGet:
+      path: /
+      port: http
+    initialDelaySeconds: 30
+    periodSeconds: 10
+  readinessProbe:
+    httpGet:
+      path: /
+      port: http
+    initialDelaySeconds: 5
+    periodSeconds: 5
+
+backend:
+  image:
+    repository: todo-backend
+    tag: latest
+    pullPolicy: Never  # Use local images loaded in Kind
+  service:
+    type: ClusterIP
+    port: 8000
+  resources:
+    requests:
+      cpu: 150m
+      memory: 384Mi
+    limits:
+      cpu: 750m
+      memory: 768Mi
+  replicaCount: 1
+  env:
+    - name: DATABASE_URL
+      valueFrom:
+        secretKeyRef:
+          name: todo-app-release-todo-app-db-secret
+          key: database-url
+    - name: JWT_SECRET
+      valueFrom:
+        secretKeyRef:
+          name: todo-app-release-todo-app-jwt-secret
+          key: jwt-secret
+    - name: BETTER_AUTH_SECRET
+      valueFrom:
+        secretKeyRef:
+          name: todo-app-release-todo-app-auth-secret
+          key: nextauth-secret
+    - name: FRONTEND_URL
+      value: "http://todo-app-release-todo-app-frontend:3000"
+    - name: BACKEND_CORS_ORIGINS
+      value: "http://todo-app-release-todo-app-frontend:3000,http://localhost:3000,http://127.0.0.1:3000"
+    - name: BETTER_AUTH_URL
+      value: "http://todo-app-release-todo-app-backend:8000"
+    - name: COHERE_API_KEY
+      value: "dummy-cohere-key-for-local-testing"
+  livenessProbe:
+    httpGet:
+      path: /health
+      port: http
+    initialDelaySeconds: 20
+    periodSeconds: 10
+  readinessProbe:
+    httpGet:
+      path: /health
+      port: http
+    initialDelaySeconds: 5
+    periodSeconds: 5
+
+fullnameOverride: "todo-app-release"
+
+secrets:
+  auth:
+    nextauthSecret: "supersecret_backend_auth_key_for_local_development"
+  jwt:
+    secret: "supersecret_jwt_key_for_local_development"
+  database:
+    url: "postgresql://username:password@postgres-service:5432/todo_app"

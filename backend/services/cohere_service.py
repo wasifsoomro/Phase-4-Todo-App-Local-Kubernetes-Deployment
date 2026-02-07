@@ -11,10 +11,19 @@ load_dotenv()
 class CohereService:
     def __init__(self):
         self.api_key = os.getenv("COHERE_API_KEY")
-        if not self.api_key:
-            raise ValueError("COHERE_API_KEY environment variable is required")
 
-        self.client = cohere.Client(self.api_key)
+        # Only initialize Cohere client if API key is provided
+        if not self.api_key:
+            print("WARNING: COHERE_API_KEY environment variable not set. AI features will be disabled.")
+            print("For production, please set COHERE_API_KEY in your environment variables.")
+            self.client = None
+        else:
+            try:
+                self.client = cohere.Client(self.api_key)
+            except Exception as e:
+                print(f"WARNING: Could not initialize Cohere client: {e}. AI features will be disabled.")
+                self.client = None
+
         self.model = os.getenv("COHERE_MODEL", "command-r-plus")  
 
         # Simple in-memory cache for frequently asked questions
@@ -48,6 +57,37 @@ class CohereService:
             cache_key = self._generate_cache_key(message, conversation_history, tools)
             if cache_key in self.cache:
                 return self.cache[cache_key]
+
+        # Check if Cohere client is available
+        if not self.client:
+            print("Cohere client not available. Returning fallback response.")
+
+            # Provide fallback responses based on the message
+            if "hi" in message.lower() or "hello" in message.lower():
+                fallback_response = {
+                    "response_text": "Hello! I'm your AI assistant. I'm currently running in demo mode without AI capabilities. To enable full AI features, please set the COHERE_API_KEY environment variable.",
+                    "tool_calls": [],
+                    "finish_reason": "COMPLETE"
+                }
+            elif tools and len(tools) > 0:
+                # If tools are requested but AI is not available, return a helpful message
+                fallback_response = {
+                    "response_text": "AI features are currently unavailable. The COHERE_API_KEY environment variable is not set. Please set it to enable AI-powered task management.",
+                    "tool_calls": [],
+                    "finish_reason": "COMPLETE"
+                }
+            else:
+                fallback_response = {
+                    "response_text": "I'm running in demo mode without AI capabilities. To enable full AI features, please set the COHERE_API_KEY environment variable.",
+                    "tool_calls": [],
+                    "finish_reason": "COMPLETE"
+                }
+
+            # Cache the fallback response
+            if cache_key:
+                self.cache[cache_key] = fallback_response
+
+            return fallback_response
 
         try:
             # Prepare the chat history - Cohere expects 'USER' and 'CHATBOT' roles

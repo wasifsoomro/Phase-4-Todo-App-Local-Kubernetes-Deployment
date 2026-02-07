@@ -1,0 +1,56 @@
+services:
+  db:
+    image: postgres:13
+    container_name: todo-postgres
+    environment:
+      POSTGRES_DB: todo_app
+      POSTGRES_USER: username
+      POSTGRES_PASSWORD: password
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - todo-network
+    restart: unless-stopped
+
+  backend:
+    image: todo-backend:latest
+    container_name: todo-backend
+    ports:
+      - "8000:8000"
+    environment:
+      - DATABASE_URL=postgresql://username:password@db:5432/todo_app
+      - JWT_SECRET=${JWT_SECRET:-supersecret_jwt_key}
+      - BETTER_AUTH_SECRET=${BETTER_AUTH_SECRET:-supersecret_backend_auth_key}
+      - FRONTEND_URL=${FRONTEND_URL:-http://localhost:3000}
+      - BACKEND_CORS_ORIGINS=${BACKEND_CORS_ORIGINS:-http://localhost:3000,http://localhost:8000}
+      - COHERE_API_KEY=dummy-cohere-key-for-local-testing
+      - BETTER_AUTH_URL=http://localhost:8000
+    depends_on:
+      - db
+    networks:
+      - todo-network
+    restart: unless-stopped
+
+  frontend:
+    image: todo-frontend:latest
+    container_name: todo-frontend
+    ports:
+      - "3000:3000"
+    environment:
+      - NEXT_PUBLIC_API_URL=http://localhost:8000
+      - NEXTAUTH_URL=http://localhost:3000
+      - BACKEND_URL=http://backend:8000
+    depends_on:
+      - backend
+    networks:
+      - todo-network
+    restart: unless-stopped
+
+volumes:
+  postgres_data:
+
+networks:
+  todo-network:
+    driver: bridge
